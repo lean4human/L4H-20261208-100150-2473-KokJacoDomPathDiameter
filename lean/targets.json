@@ -9,5 +9,33 @@
   "harness_revision": "e23bd358a985e46c85333ec5d51cdba90b7c58e2",
   "repository": "lean4human/L4H-20261208-100150-2473-KokJacoDomPathDiameter",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "In arXiv:2507.16500v1, Johan Kok’s Conjecture 2.9 asserts that for every integer $n\\ge 1$ the primary minimal dom-path $P_d$ satisfies\n$$\n\\ell(P_d)-\\operatorname{diam}(J_n(x))\\le 1.\n$$\nHere $\\ell$ counts edges. Every primary minimal dom-path satisfies $\\operatorname{DomPath}_n(P)$, the admissibility condition from Observation 2.7 described below. In particular, the conjecture implies the following existence statement, which is the Lean target. Does it hold?\n$$\n\\forall n\\ge 1,\\ \\exists P:v_1\\leadsto v_n,\\quad\n\\operatorname{DomPath}_n(P)\\ \\land\\ \\ell(P)\\le\\operatorname{diam}(J_n(x))+1.\n$$\nThis implication uses only the admissibility of the primary path. A refutation of the existence statement at $n=33$ therefore refutes the original bound for every choice of primary minimal dom-path there.",
+          "title": "Johan Kok’s Conjecture 2.9 on Dom-Path Length and the Diameter of Linear Jaco Graphs",
+          "value": "The bound compares the diameter, the largest shortest-path distance, with the length of an endpoint path constrained by a shared minimum dominating set."
+        },
+        "zh": {
+          "statement": "Johan Kok 在 arXiv:2507.16500v1 的猜想 2.9 断言，对每个整数 $n\\ge 1$，主要极小 dom 路 $P_d$ 满足\n$$\n\\ell(P_d)-\\operatorname{diam}(J_n(x))\\le 1.\n$$\n这里 $\\ell$ 按边数计长。每条主要极小 dom 路都满足下述观察 2.7 的合格条件 $\\operatorname{DomPath}_n(P)$。因此，原猜想蕴含以下存在命题，Lean 以此为目标。该命题是否成立？\n$$\n\\forall n\\ge 1,\\ \\exists P:v_1\\leadsto v_n,\\quad\n\\operatorname{DomPath}_n(P)\\ \\land\\ \\ell(P)\\le\\operatorname{diam}(J_n(x))+1.\n$$\n这个蕴含只用到主要极小 dom 路的合格性。因此，若在 $n=33$ 时否证存在命题，就否证了原界对该图中任何主要极小 dom 路的选法。",
+          "title": "Johan Kok 猜想 2.9：线性 Jaco 图的 dom 路长度与直径",
+          "value": "这个界比较图的直径与满足共同支配条件的路径长度，衡量要求同一个最小支配集同时支配路径和整张图会增加多少条边。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Johan Kok"
+        ],
+        "locator": "§2.3, Conjecture 2.9, printed p. 7. Observation 2.7, printed pp. 6–7, defines the primary minimal dom-path.",
+        "path": "README.md",
+        "prior_credit": "Johan Kok posed Conjecture 2.9 in arXiv:2507.16500v1. Kok’s earlier domination note, §2, Theorem 1, §2.2 and Corollary 1 (pp. 54–55), gives the domination-number ingredient at order 33 and the set {v₂, v₇, v₂₀, v₃₃}. Case 1 on printed p. 8 of the conjecture paper yields the nine-edge path with that same set. The frozen TrureTuring result proves the diameter bound at order 33 and rules out every admissible endpoint path meeting the inequality. This Lean4Human submission connects the standalone target to that existing formal disproof.",
+        "revision": "093f35f6e30e2c8d594d20e4d2637a0deffaa858",
+        "sha256": "25ff76629297b16334c3ccb666c5a795e11434cd2eff73b7ecd52216415f13d2"
+      },
+      "state": "preparing",
+      "target_digest": "1b8cde4642b9b6ac10976f4c41004e5f5d9bc25a2907c6b5cdf4f2b81c180e11"
+    }
+  }
 }
