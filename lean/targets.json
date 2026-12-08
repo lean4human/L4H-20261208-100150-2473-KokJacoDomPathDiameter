@@ -24,6 +24,30 @@
           "value": "这个界比较图的直径与满足共同支配条件的路径长度，衡量要求同一个最小支配集同时支配路径和整张图会增加多少条边。"
         }
       },
+      "review": {
+        "boundary_cases": "Conjecture 2.9 prints n ≥ 1 and Observation 2.7 uses n ≥ 2. Under ordinary closed domination the singleton has a zero-edge path and a one-vertex minimum dominating set. The paper prints singleton domination number zero. The counterexample uses order 33 under either convention.",
+        "correspondence": {
+          "conclusion": "For every positive order the published proposition asks for at least one admissible endpoint path whose number of edges is at most the diameter plus one.",
+          "correspondence": "A primary minimal dom-path has the shared-set property from Observation 2.7, so it is a candidate for the existential statement. Its printed difference inequality implies the displayed additive inequality. Rejecting every such candidate at order 33 refutes the bound for any primary path there.",
+          "definitions": "Use the underlying undirected Jaco graph of §2. Earlier neighbors determine the untruncated forward endpoint. Each admissible path is simple and its consecutive-edge graph and the full graph have a common minimum dominating set.",
+          "hypotheses": "The order is a positive integer and the two endpoint labels are 1 and n. The same subset of visited vertices has minimum dominating cardinality in both of the required graphs.",
+          "reviewer": "site-review-72-joXdFJhFEXYMOOw9-pT6vA8Vb8FRtbZQ8fD2UbHs",
+          "scope": "The frozen text explicitly registers the existence consequence sufficient for a disproof. The primary path selection heuristic and the secondary-path illustration do not impose a condition on this consequence. Conjecture 2.12 concerns minimum domination indexed by A000149 in the infinite graph.",
+          "source_statement": "Johan Kok, arXiv:2507.16500v1, Conjecture 2.9 in §2.3, printed p. 7. Observation 2.7 on pp. 6–7 defines the shared minimum dominating set. The J₈ example on p. 6 fixes the edge-count convention."
+        },
+        "dependencies": "Kok v1 §2 and §2.3 establish the graph and admissibility conventions. The earlier domination note DOI 10.30538/psrp-odam2025.0116 provides independent provenance for the graph and the domination ingredient at order 33. Mathlib supplies walk length, path graphs and diameter.",
+        "domains": "The graph uses the natural labels in the closed interval 1 through n. The path is a Mathlib walk with distinct support. Its edge length and graph diameter are natural numbers.",
+        "evidence": {
+          "audit_sha256": "7edb0070291b8e7db6126b3917a2e3d4b7d504adf777a523059a90e3c3b7d62e",
+          "owner_pull_request": 1,
+          "proposal_sha256": "de6ce5d2b5c75c742ce381faf08da778e3de2d72700bb4530c111fb5861d9f43"
+        },
+        "nonvacuity": "At order 33 the paper's Case 1 yields the simple path 1–2–3–4–7–11–12–20–32–33 with shared set {2,7,20,33}. The graph is connected and this path satisfies the shared-set condition.",
+        "preparer": "site-publication-093f35f6e30e2c8d594d20e4d2637a0deffaa858",
+        "reviewer": "site-review-72-joXdFJhFEXYMOOw9-pT6vA8Vb8FRtbZQ8fD2UbHs",
+        "source_sha256": "25ff76629297b16334c3ccb666c5a795e11434cd2eff73b7ecd52216415f13d2",
+        "target_digest": "1b8cde4642b9b6ac10976f4c41004e5f5d9bc25a2907c6b5cdf4f2b81c180e11"
+      },
       "source": {
         "authors": [
           "Johan Kok"
@@ -34,7 +58,7 @@
         "revision": "093f35f6e30e2c8d594d20e4d2637a0deffaa858",
         "sha256": "25ff76629297b16334c3ccb666c5a795e11434cd2eff73b7ecd52216415f13d2"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "1b8cde4642b9b6ac10976f4c41004e5f5d9bc25a2907c6b5cdf4f2b81c180e11"
     }
   }
