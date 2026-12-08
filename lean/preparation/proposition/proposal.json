@@ -1,0 +1,93 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For $1\\le i<j\\le n$, the condition $j\\le r_i$ is necessary and sufficient for an edge between $v_i$ and $v_j$.",
+      "id": "finite-undirected-jaco",
+      "lean_fragment": "abbrev KokDomPath.Vertex (n : ℕ) := ↑(Finset.Icc 1 n)\n\n/-- Entry `i` records the right endpoint of vertex `i`; entry zero is unused. -/\ndef KokDomPath.endpointTable : ℕ → Array ℕ\n  | 0 => Array.empty.push 0\n  | i + 1 =>\n    let earlier := endpointTable i\n    let indegree := ((Finset.range (i + 1)).filter fun j =>\n      1 ≤ j ∧ i + 1 ≤ earlier[j]!).card\n    earlier.push (2 * (i + 1) - indegree)\n\n/-- The untruncated right endpoint `2i - dᵢ` determined by the earlier neighbors. -/\ndef KokDomPath.rightEndpoint (i : ℕ) : ℕ := (endpointTable i).back!\n\n/-- Undirected adjacency on the retained vertex labels. -/\ndef KokDomPath.jaco (n : ℕ) : SimpleGraph (Vertex n) where\n  Adj a b := (a.1 < b.1 ∧ b.1 ≤ rightEndpoint a.1) ∨\n    (b.1 < a.1 ∧ a.1 ≤ rightEndpoint b.1)\n  symm := ⟨fun _ _ h => h.elim Or.inr Or.inl⟩\n  loopless := ⟨fun _ h => h.elim (fun h => Nat.lt_irrefl _ h.1)\n    (fun h => Nat.lt_irrefl _ h.1)⟩",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a graph $H$, a $\\gamma$-set is a dominating set of least cardinality. A vertex is dominated when it belongs to the set or has a neighbor in it.",
+      "id": "minimum-domination",
+      "lean_fragment": "def KokDomPath.Dominates {V : Type} (G : SimpleGraph V) (D : Finset V) : Prop :=\n  ∀ v, v ∈ D ∨ ∃ d ∈ D, G.Adj v d\n\n/-- A minimum dominating set has least cardinality among dominating sets. -/\ndef KokDomPath.IsMinimumDominating {V : Type} (G : SimpleGraph V)\n    (D : Finset V) : Prop :=\n  Dominates G D ∧ ∀ E : Finset V, Dominates G E → D.card ≤ E.card",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "An admissible $P$ is a simple path from $v_1$ to $v_n$ for which a single set $D\\subseteq V(P)$ is a $\\gamma$-set of both $P$ and $J_n(x)$. For domination on $P$, use only the edges between consecutive vertices of the path.",
+      "id": "shared-endpoint-path",
+      "lean_fragment": "def KokDomPath.positions {n : ℕ} {u v : Vertex n} (w : (jaco n).Walk u v)\n    (D : Finset (Vertex n)) : Finset (Fin (w.length + 1)) :=\n  Finset.univ.filter fun i => w.getVert i ∈ D\n\n/-- The shared minimum-set property of Observation 2.7 on a simple endpoint path. -/\ndef KokDomPath.IsDomPath (n : ℕ) (h : 1 ≤ n)\n    (w : (jaco n).Walk ⟨1, by simp [h]⟩ ⟨n, by simp [h]⟩) : Prop :=\n  w.IsPath ∧ ∃ D : Finset (Vertex n), D ⊆ w.support.toFinset ∧\n    IsMinimumDominating (SimpleGraph.pathGraph (w.length + 1)) (positions w D) ∧\n    IsMinimumDominating (jaco n) D",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "\\forall n\\ge 1,\\ \\exists P:v_1\\leadsto v_n,\\quad\n\\operatorname{DomPath}_n(P)\\ \\land\\ \\ell(P)\\le\\operatorname{diam}(J_n(x))+1.",
+      "id": "positive-order-length-bound",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (n : ℕ) (h : 1 ≤ n),\n    ∃ w : (KokDomPath.jaco n).Walk ⟨1, by simp [h]⟩ ⟨n, by simp [h]⟩,\n      KokDomPath.IsDomPath n h w ∧ w.length ≤ (KokDomPath.jaco n).diam + 1",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-093f35f6e30e2c8d594d20e4d2637a0deffaa858",
+  "reading": {
+    "en": {
+      "contribution": "The Lean target isolates a necessary existence statement for Conjecture 2.9. Every admissible path at order 33 needs at least nine edges while the bound would allow at most eight.",
+      "credit": "Johan Kok proposed Conjecture 2.9 on 22 July 2025 in arXiv:2507.16500v1. His earlier domination note gives the order-33 domination ingredient, and Case 1 on printed page 8 of the conjecture paper gives the path construction. The fixed TrureTuring theorem supplies the diameter certificate and the formal counterexample.",
+      "motivation": "The diameter measures the longest shortest-path distance. Kok asks how much longer a primary endpoint path can be when it must share a minimum dominating set with the whole graph.",
+      "statement": "In arXiv:2507.16500v1, Johan Kok’s Conjecture 2.9 asserts that for every integer $n\\ge 1$ the primary minimal dom-path $P_d$ satisfies\n$$\n\\ell(P_d)-\\operatorname{diam}(J_n(x))\\le 1.\n$$\nHere $\\ell$ counts edges. Every primary minimal dom-path satisfies $\\operatorname{DomPath}_n(P)$, the admissibility condition from Observation 2.7 described below. In particular, the conjecture implies the following existence statement, which is the Lean target. Does it hold?\n$$\n\\forall n\\ge 1,\\ \\exists P:v_1\\leadsto v_n,\\quad\n\\operatorname{DomPath}_n(P)\\ \\land\\ \\ell(P)\\le\\operatorname{diam}(J_n(x))+1.\n$$\nThis implication uses only the admissibility of the primary path. A refutation of the existence statement at $n=33$ therefore refutes the original bound for every choice of primary minimal dom-path there.",
+      "title": "Johan Kok’s Conjecture 2.9 on Dom-Path Length and the Diameter of Linear Jaco Graphs"
+    },
+    "zh": {
+      "contribution": "Lean 目标陈述猜想 2.9 所蕴含的存在命题。在 33 阶图中，每条合格的路径至少有九条边，而猜想的上界至多允许八条边。",
+      "credit": "Johan Kok 于 2025 年 7 月 22 日在 arXiv:2507.16500v1 提出猜想 2.9。他先前的支配数简报给出 33 阶图的支配数材料，猜想论文印刷页第 8 页的情形 1 给出路径构造。固定的 TrureTuring 定理给出直径证据与形式化反例。",
+      "motivation": "图的直径度量最远顶点对的最短路距离。Kok 询问，当端点路径必须和整张图共享一个最小支配集时，主要极小 dom 路会比直径长多少。",
+      "statement": "Johan Kok 在 arXiv:2507.16500v1 的猜想 2.9 断言，对每个整数 $n\\ge 1$，主要极小 dom 路 $P_d$ 满足\n$$\n\\ell(P_d)-\\operatorname{diam}(J_n(x))\\le 1.\n$$\n这里 $\\ell$ 按边数计长。每条主要极小 dom 路都满足下述观察 2.7 的合格条件 $\\operatorname{DomPath}_n(P)$。因此，原猜想蕴含以下存在命题，Lean 以此为目标。该命题是否成立？\n$$\n\\forall n\\ge 1,\\ \\exists P:v_1\\leadsto v_n,\\quad\n\\operatorname{DomPath}_n(P)\\ \\land\\ \\ell(P)\\le\\operatorname{diam}(J_n(x))+1.\n$$\n这个蕴含只用到主要极小 dom 路的合格性。因此，若在 $n=33$ 时否证存在命题，就否证了原界对该图中任何主要极小 dom 路的选法。",
+      "title": "Johan Kok 猜想 2.9：线性 Jaco 图的 dom 路长度与直径"
+    }
+  },
+  "repository": "lean4human/L4H-20261208-100150-2473-KokJacoDomPathDiameter",
+  "review_scope": {
+    "boundary_cases": "Conjecture 2.9 prints n ≥ 1 and Observation 2.7 uses n ≥ 2. Under ordinary closed domination the singleton has a zero-edge path and a one-vertex minimum dominating set. The paper prints singleton domination number zero. The counterexample uses order 33 under either convention.",
+    "correspondence": {
+      "conclusion": "For every positive order the published proposition asks for at least one admissible endpoint path whose number of edges is at most the diameter plus one.",
+      "correspondence": "A primary minimal dom-path has the shared-set property from Observation 2.7, so it is a candidate for the existential statement. Its printed difference inequality implies the displayed additive inequality. Rejecting every such candidate at order 33 refutes the bound for any primary path there.",
+      "definitions": "Use the underlying undirected Jaco graph of §2. Earlier neighbors determine the untruncated forward endpoint. Each admissible path is simple and its consecutive-edge graph and the full graph have a common minimum dominating set.",
+      "hypotheses": "The order is a positive integer and the two endpoint labels are 1 and n. The same subset of visited vertices has minimum dominating cardinality in both of the required graphs.",
+      "reviewer": "site-review-72-joXdFJhFEXYMOOw9-pT6vA8Vb8FRtbZQ8fD2UbHs",
+      "scope": "The frozen text explicitly registers the existence consequence sufficient for a disproof. The primary path selection heuristic and the secondary-path illustration do not impose a condition on this consequence. Conjecture 2.12 concerns minimum domination indexed by A000149 in the infinite graph.",
+      "source_statement": "Johan Kok, arXiv:2507.16500v1, Conjecture 2.9 in §2.3, printed p. 7. Observation 2.7 on pp. 6–7 defines the shared minimum dominating set. The J₈ example on p. 6 fixes the edge-count convention."
+    },
+    "dependencies": "Kok v1 §2 and §2.3 establish the graph and admissibility conventions. The earlier domination note DOI 10.30538/psrp-odam2025.0116 provides independent provenance for the graph and the domination ingredient at order 33. Mathlib supplies walk length, path graphs and diameter.",
+    "domains": "The graph uses the natural labels in the closed interval 1 through n. The path is a Mathlib walk with distinct support. Its edge length and graph diameter are natural numbers.",
+    "nonvacuity": "At order 33 the paper's Case 1 yields the simple path 1–2–3–4–7–11–12–20–32–33 with shared set {2,7,20,33}. The graph is connected and this path satisfies the shared-set condition.",
+    "preparer": "site-publication-093f35f6e30e2c8d594d20e4d2637a0deffaa858",
+    "reviewer": "site-review-72-joXdFJhFEXYMOOw9-pT6vA8Vb8FRtbZQ8fD2UbHs",
+    "source_sha256": "25ff76629297b16334c3ccb666c5a795e11434cd2eff73b7ecd52216415f13d2",
+    "target_digest": "1b8cde4642b9b6ac10976f4c41004e5f5d9bc25a2907c6b5cdf4f2b81c180e11"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Johan Kok"
+    ],
+    "locator": "§2.3, Conjecture 2.9, printed p. 7. Observation 2.7, printed pp. 6–7, defines the primary minimal dom-path.",
+    "path": "README.md",
+    "prior_credit": "Johan Kok posed Conjecture 2.9 in arXiv:2507.16500v1. Kok’s earlier domination note, §2, Theorem 1, §2.2 and Corollary 1 (pp. 54–55), gives the domination-number ingredient at order 33 and the set {v₂, v₇, v₂₀, v₃₃}. Case 1 on printed p. 8 of the conjecture paper yields the nine-edge path with that same set. The frozen TrureTuring result proves the diameter bound at order 33 and rules out every admissible endpoint path meeting the inequality. This Lean4Human submission connects the standalone target to that existing formal disproof.",
+    "revision": "093f35f6e30e2c8d594d20e4d2637a0deffaa858",
+    "sha256": "25ff76629297b16334c3ccb666c5a795e11434cd2eff73b7ecd52216415f13d2"
+  },
+  "source_digest": "25ff76629297b16334c3ccb666c5a795e11434cd2eff73b7ecd52216415f13d2",
+  "sources": {
+    "README.md": {
+      "sha256": "25ff76629297b16334c3ccb666c5a795e11434cd2eff73b7ecd52216415f13d2"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Combinatorics.SimpleGraph.Diam\nimport Mathlib.Combinatorics.SimpleGraph.Hasse\nimport Mathlib.Order.Lattice.Nat\n\n/-- The first `n` positive vertex labels of the linear Jaco graph. -/\nabbrev KokDomPath.Vertex (n : ℕ) := ↑(Finset.Icc 1 n)\n\n/-- Entry `i` records the right endpoint of vertex `i`; entry zero is unused. -/\ndef KokDomPath.endpointTable : ℕ → Array ℕ\n  | 0 => Array.empty.push 0\n  | i + 1 =>\n    let earlier := endpointTable i\n    let indegree := ((Finset.range (i + 1)).filter fun j =>\n      1 ≤ j ∧ i + 1 ≤ earlier[j]!).card\n    earlier.push (2 * (i + 1) - indegree)\n\n/-- The untruncated right endpoint `2i - dᵢ` determined by the earlier neighbors. -/\ndef KokDomPath.rightEndpoint (i : ℕ) : ℕ := (endpointTable i).back!\n\n/-- Undirected adjacency on the retained vertex labels. -/\ndef KokDomPath.jaco (n : ℕ) : SimpleGraph (Vertex n) where\n  Adj a b := (a.1 < b.1 ∧ b.1 ≤ rightEndpoint a.1) ∨\n    (b.1 < a.1 ∧ a.1 ≤ rightEndpoint b.1)\n  symm := ⟨fun _ _ h => h.elim Or.inr Or.inl⟩\n  loopless := ⟨fun _ h => h.elim (fun h => Nat.lt_irrefl _ h.1)\n    (fun h => Nat.lt_irrefl _ h.1)⟩\n\n/-- A set dominates if every vertex belongs to it or has a neighbor in it. -/\ndef KokDomPath.Dominates {V : Type} (G : SimpleGraph V) (D : Finset V) : Prop :=\n  ∀ v, v ∈ D ∨ ∃ d ∈ D, G.Adj v d\n\n/-- A minimum dominating set has least cardinality among dominating sets. -/\ndef KokDomPath.IsMinimumDominating {V : Type} (G : SimpleGraph V)\n    (D : Finset V) : Prop :=\n  Dominates G D ∧ ∀ E : Finset V, Dominates G E → D.card ≤ E.card\n\n/-- The indices at which the path visits a member of the proposed shared set. -/\ndef KokDomPath.positions {n : ℕ} {u v : Vertex n} (w : (jaco n).Walk u v)\n    (D : Finset (Vertex n)) : Finset (Fin (w.length + 1)) :=\n  Finset.univ.filter fun i => w.getVert i ∈ D\n\n/-- The shared minimum-set property of Observation 2.7 on a simple endpoint path. -/\ndef KokDomPath.IsDomPath (n : ℕ) (h : 1 ≤ n)\n    (w : (jaco n).Walk ⟨1, by simp [h]⟩ ⟨n, by simp [h]⟩) : Prop :=\n  w.IsPath ∧ ∃ D : Finset (Vertex n), D ⊆ w.support.toFinset ∧\n    IsMinimumDominating (SimpleGraph.pathGraph (w.length + 1)) (positions w D) ∧\n    IsMinimumDominating (jaco n) D\n\n/-- The existential consequence of Kok's Conjecture 2.9 in arXiv:2507.16500v1. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ) (h : 1 ≤ n),\n    ∃ w : (KokDomPath.jaco n).Walk ⟨1, by simp [h]⟩ ⟨n, by simp [h]⟩,\n      KokDomPath.IsDomPath n h w ∧ w.length ≤ (KokDomPath.jaco n).diam + 1\n",
+    "state": "preparing",
+    "target_digest": "1b8cde4642b9b6ac10976f4c41004e5f5d9bc25a2907c6b5cdf4f2b81c180e11"
+  },
+  "target_id": "proposition"
+}

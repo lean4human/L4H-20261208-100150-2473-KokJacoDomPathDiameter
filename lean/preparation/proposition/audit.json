@@ -1,0 +1,61 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The index zero is a dummy. The first two endpoint calculations give r₁ = 2 and r₂ = 3, matching the first three orders.",
+      "clause": "finite-undirected-jaco",
+      "conclusion": "An earlier label i is adjacent to a later label j exactly when j is at most r_i. This realizes the degree-budget construction after truncation.",
+      "definitions": "At label i the prior endpoint table determines d_i. The step appends r_i = 2i−d_i, and adjacency is the symmetric strict-label relation cut off by the carrier.",
+      "dependencies": "Kok v1 §2 and the earlier domination note Definitions 2 and 3 give the undirected construction and exact directed arc rule.",
+      "hypotheses": "The degree budget is the label i, as specified for the underlying graph J_n(x) in the source.",
+      "nonvacuity": "There are n vertices for positive n. The inequality d_i ≤ i−1 guarantees the consecutive edges and hence connectedness.",
+      "quantifiers": "Every order n uses labels 1 through n, with each recursive step using all earlier positive labels.",
+      "scope_and_credit": "The graph model is the ordinary underlying finite linear Jaco graph used by Johan Kok.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Ordinary closed domination gives one vertex for a singleton, while the source's displayed singleton value differs.",
+      "clause": "minimum-domination",
+      "conclusion": "The chosen set dominates and is no larger than any other dominating set, implementing a γ-set.",
+      "definitions": "Membership or adjacency implements closed domination. The target requires minimum cardinality among dominating sets.",
+      "dependencies": "The definitions follow the domination note §1 and the shared γ-set in Observation 2.7.",
+      "hypotheses": "The compared sets are sets of vertices of the same finite simple graph, with its own adjacency relation.",
+      "nonvacuity": "The full vertex set dominates any finite graph, so a minimum exists in each graph used by the target.",
+      "quantifiers": "Every vertex is covered, and the cardinality is compared against each finite dominating set of the graph.",
+      "scope_and_credit": "The singleton convention is recorded separately. At order 33 Kok's domination note gives a minimum of four.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The path graph has w.length + 1 vertices, including both endpoints. Chords of the full graph are allowed and excluded from path adjacency.",
+      "clause": "shared-endpoint-path",
+      "conclusion": "The same D gives a minimum dominating set of the path graph and of the whole Jaco graph.",
+      "definitions": "Walk.IsPath forces distinct visits. Positions identifies the chosen vertices with indices in the graph on consecutive positions.",
+      "dependencies": "Observation 2.7 and the J₁₅ example specify the common-set condition. Mathlib supplies pathGraph and walk indexing.",
+      "hypotheses": "The walk starts at label 1 and ends at label n, and the common set is a subset of the walk support.",
+      "nonvacuity": "For n = 33 the path from Case 1 has ten vertices and its four-element common set is minimum in both graphs.",
+      "quantifiers": "For each endpoint walk, one set of visited vertices must serve in both minimum-domination conditions.",
+      "scope_and_credit": "Kok calls the selected path primary minimal. All such selected paths meet this admissibility predicate.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The assertion retains the printed n ≥ 1. At n = 33 the bound allows at most eight edges, irrespective of the singleton convention.",
+      "clause": "positive-order-length-bound",
+      "conclusion": "The witness must have length at most diameter plus one, as required of any source primary path under Conjecture 2.9.",
+      "definitions": "Walk.length counts edges. SimpleGraph.diam is the diameter on the connected graphs used here.",
+      "dependencies": "Kok v1 Conjecture 2.9 and the J₈ edge-count example. The fixed TrureTuring result supplies the formal negation.",
+      "hypotheses": "Admissibility imposes the shared minimum set and fixed endpoints. No additional length assumption enters the graph definition.",
+      "nonvacuity": "The nine-edge witness shows that the primary-path ambiguity cannot remove the obstruction caused by short path domination numbers.",
+      "quantifiers": "The frozen proposition quantifies every positive n and requires an admissible path for each n.",
+      "scope_and_credit": "The existential formulation is identified as a consequence in the frozen manuscript. Kok receives credit for the original bound.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "de6ce5d2b5c75c742ce381faf08da778e3de2d72700bb4530c111fb5861d9f43",
+  "repository": "lean4human/L4H-20261208-100150-2473-KokJacoDomPathDiameter",
+  "reviewer_operation": "site-review-72-joXdFJhFEXYMOOw9-pT6vA8Vb8FRtbZQ8fD2UbHs",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The four anchors cover the finite graph construction, minimum domination, the shared-set endpoint path from Observation 2.7, and the exact positive-order existential bound stated in the frozen manuscript. Each source primary path is admissible, and its printed edge-length inequality implies the additive bound. The n = 33 graph has a nine-edge admissible path, so failure of the bound is independent of the primary-path selection rule and the singleton convention. Kok's separate maximum-degree and exponential-domination conjectures concern different properties.",
+  "source_digest": "25ff76629297b16334c3ccb666c5a795e11434cd2eff73b7ecd52216415f13d2",
+  "target_id": "proposition"
+}
